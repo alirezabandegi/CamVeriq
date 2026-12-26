@@ -2,21 +2,25 @@
 
 | Check | Result |
 | --- | --- |
-| Roslyn compile of Core, view models and code-behind with nullable warnings as errors | Passed against the installed PowerShell .NET runtime using a generated stub in place of WPF-generated code |
-| Offline source test harness | 22 cases passed using the xUnit test source with an offline assertion adapter. Standard xUnit runner pending |
-| WPF runtime | Loose XAML parsed, rendered and laid out. All eight sidebar destinations displayed their corresponding section. Light, dark and high-contrast dictionaries loaded. Diagnostics preview and storage estimator commands passed |
+| Windows 11 Release build | .NET SDK 10.0.405. All four solution projects built with warnings treated as errors. Zero compiler warnings and errors |
+| Standard xUnit runner | 30 passed, zero failed, zero skipped. 29 core cases and one compiled WPF smoke test |
+| Compiled WPF | All eight destinations showed the assigned page. Light, dark and high-contrast resources loaded. Diagnostics preview and storage estimator commands passed |
+| Provider test uploads | Mock transports passed for Google Drive multipart upload, OneDrive app-folder resolution and test upload, checksum validation, bounded malformed responses and failure statuses. Real account authorization and provider uploads remain unverified |
+| Windows package | Extracted and launched the x64 development ZIP with .NET Desktop Runtime 10.0.16. ZIP contains eight files and requires the .NET 10 Desktop Runtime |
+| Dependencies | All 15 test package signatures verified with NuGet against an offline revocation cache. The CI configuration requests online NuGet vulnerability auditing |
 | Live Windows LAN probe | Two eligible IPv4 bindings, zero ONVIF replies. No physical C220 identity established |
-| Full .NET 10 WPF build and xUnit runner | Pending. Local Windows host has no .NET 10 SDK and the build shell could not resolve external package hosts |
-| Windows CI, artifact signing and release | Workflow authored, execution and release verification pending |
+| GitHub CI and release | Workflow authored. A GitHub run, signing and stable release verification remain pending |
+
+The development ZIP is 133,978 bytes. Its SHA-256 is `338583dab2cd473b81b20cde195e035c5f2fc25e589a33a7d89a4404c04b70c2`.
 
 ## Performance
 
 | Metric | Initial target | Observation |
 | --- | --- | --- |
-| Discovery duration | Around 3 seconds | 3,071 ms on a live Windows probe with no replies |
-| Startup to first layout | Under 1.2 seconds cold | 441–521 ms for representative loose-XAML layout checks in the offline host. Installed-app launch still unmeasured |
-| Idle CPU | Under 1% in a 30-second settled interval | Pending installed build |
-| Idle working set | Under 125 MiB after settling | Pending installed build |
+| Discovery duration | Around 3 seconds | 3,071 ms on one live probe with no replies |
+| Startup to first input idle | Under 1.2 seconds | 363 ms from the publish directory and 694 ms from a fresh extraction. Both processes were launched in a hidden benchmark window |
+| Idle CPU | Under 1% of one core over 30 seconds | 1.874% after 3 seconds of settling. Rounded to 0.000% after 10 seconds on the repeat run from the extracted archive |
+| Idle working set | Under 125 MiB after settling | 120.3 MiB and 116.1 MiB respectively |
 | Camera overhead during embedded upload | No material degradation of original features | Pending an authorized embedded-agent platform |
 
 ## Hardware matrix
