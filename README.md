@@ -13,13 +13,21 @@ CamVeriq is a Windows 11 toolbox for discovering your cameras, checking their lo
 | Native Windows toolbox | WPF source with light, dark, system and high-contrast themes |
 | Local discovery | Bounded ONVIF WS-Discovery over private IPv4 Wi-Fi or Ethernet |
 | Manual inspection | Checks reachability of TP-Link's documented RTSP and ONVIF ports |
+| CamVeriq Inspector | Experimental ONVIF device information request using a one-time Camera Account. Tested against a simulated HTTP Digest endpoint |
+| Offline firmware comparison | Compares the exact EU revision and firmware text with bundled TP-Link examples. No automatic updates or installation |
 | Compatibility | TP-Link Tapo C220 V1 and V2 research with revision-specific references |
 | Diagnostics | Preview and export a local JSON report containing counts and reachability flags |
 | Recording storage estimate | Estimate daily, monthly and retained recording capacity from bitrate and active hours |
 | Upload queue and module verification | Core primitives tested with synthetic inputs. Production agent and module distribution remain gated |
 | Direct cloud upload | Unavailable. No Tapo C220 onboard installation and recovery path has been verified |
 | Cloud accounts | Synthetic test-upload adapters for Google Drive and OneDrive. Account enrollment pending. Apple iCloud under research |
-| Installation download | [Windows x64 development prerelease](https://github.com/alirezabandegi/CamVeriq/releases/tag/v0.1.0-alpha.1). Requires .NET 10 Desktop Runtime. Signed installer and hardware-verified release pending |
+| Installation download | [Windows x64 development prereleases](https://github.com/alirezabandegi/CamVeriq/releases). Requires .NET 10 Desktop Runtime. Signed installer and hardware-verified release pending |
+
+### Try the Windows toolbox
+
+On Windows 11 x64 install the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0), verify the ZIP checksum on the release page, extract all files and open `CamVeriq.exe`. The development packages are unsigned.
+
+Starting with alpha 2, **Compatibility** lets you compare the label and Tapo app information offline. For an optional read-only network check, see the [C220 Inspector instructions and limitations](docs/tapo-c220.md#read-camera-details). Use only your own trusted private network. The local HTTP exchange is unencrypted.
 
 ### Build on Windows
 

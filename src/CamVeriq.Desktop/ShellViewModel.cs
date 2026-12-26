@@ -7,6 +7,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
+using System.Security;
 using System.Windows;
 using System.Windows.Input;
 using CamVeriq.Core.Cloud;
@@ -39,6 +40,11 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
     private string _report = "";
     private string _storageResult = "";
     private bool _closed;
+    private bool _readingInformation;
+    private string _inspectionMessage = "";
+    private DeviceInformation? _information;
+    private int _revisionIndex;
+    private string _firmwareInput = "";
 
     public ShellViewModel(LocalSettingsStore store, Action<string> applyTheme)
     {
@@ -67,6 +73,13 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
         OpenTapoGuide = new Command(() => OpenLink(Compatibility.LocalProtocols));
         OpenRevisionOne = new Command(() => OpenLink(Compatibility.RevisionOne));
         OpenRevisionTwo = new Command(() => OpenLink(Compatibility.RevisionTwo));
+        OpenSelectedRevision = new Command(() =>
+            OpenLink(RevisionIndex == 1 ? Compatibility.RevisionOne : Compatibility.RevisionTwo), () => HasRevision);
+        UseReading = new Command(() =>
+        {
+            if (HasC220Reading)
+                FirmwareInput = Information!.Firmware;
+        }, () => HasC220Reading);
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         ApplyAppearance();
     }
@@ -94,6 +107,35 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
     public ICommand OpenTapoGuide { get; }
     public ICommand OpenRevisionOne { get; }
     public ICommand OpenRevisionTwo { get; }
+    public ICommand UseReading { get; }
+    public ICommand OpenSelectedRevision { get; }
+    public string[] RevisionChoices { get; } = ["Other or unknown", "EU V1", "EU V2"];
+    public bool HasRevision => RevisionIndex is 1 or 2;
+    public bool HasC220Reading => Compatibility.IsC220(Information?.Model);
+    public int RevisionIndex
+    {
+        get => _revisionIndex;
+        set
+        {
+            _revisionIndex = value is 1 or 2 ? value : 0;
+            Notify();
+            Notify(nameof(HasRevision));
+            Notify(nameof(FirmwareComparison));
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+    public string FirmwareInput
+    {
+        get => _firmwareInput;
+        set
+        {
+            _firmwareInput = value;
+            Notify();
+            Notify(nameof(FirmwareComparison));
+        }
+    }
+    public string FirmwareComparison => FirmwareReference.Compare(
+        HasRevision ? RevisionChoices[RevisionIndex] : "", FirmwareInput);
 
     public bool Busy => _operation is not null;
     public bool ShowWelcome => !_settings.WelcomeDismissed;
@@ -123,6 +165,8 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
             if (value is null || value == _currentPage)
                 return;
             _currentPage = value;
+            if (_readingInformation)
+                _operation?.Cancel();
             Notify();
             Notify(nameof(PageTitle));
         }
@@ -137,6 +181,11 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
             if (_selectedCamera == value)
                 return;
             _selectedCamera = value;
+            if (_readingInformation)
+                _operation?.Cancel();
+            FirmwareInput = "";
+            RevisionIndex = 0;
+            ResetInspection();
             SetPortStatus(null);
             Notify();
             Notify(nameof(HasSelection));
@@ -145,6 +194,60 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
         }
     }
     public bool HasSelection => SelectedCamera is not null;
+    public bool CanReadInformation => SelectedCamera?.IsC220 == true && !Busy;
+    public string InspectionMessage => _inspectionMessage;
+    public DeviceInformation? Information => _information;
+    public bool HasInformation => _information is not null;
+    public string LocalAccountWarning => SelectedCamera is { } camera
+        ? $"I confirmed {camera.Address} in Tapo and trust this local network."
+        : "";
+
+    private void ResetInspection()
+    {
+        _information = null;
+        _inspectionMessage = "";
+        Notify(nameof(HasC220Reading));
+        Notify(nameof(Information));
+        Notify(nameof(HasInformation));
+        Notify(nameof(InspectionMessage));
+        Notify(nameof(CanReadInformation));
+        Notify(nameof(LocalAccountWarning));
+    }
+
+    public Task ReadInformationAsync(string user, SecureString password, bool confirmed)
+    {
+        if (!confirmed || !CanReadInformation || SelectedCamera is not { } camera || CurrentPage != Navigation[1])
+            return Task.CompletedTask;
+        ResetInspection();
+        return RunOperationAsync("Reading camera details.", async token =>
+        {
+            _readingInformation = true;
+            InspectionResult result;
+            try { result = await TapoInspector.ReadAsync(camera.Address, user, password, token); }
+            finally { _readingInformation = false; }
+            token.ThrowIfCancellationRequested();
+            if (SelectedCamera != camera || CurrentPage != Navigation[1] || _closed)
+                return;
+            _information = result.Information;
+            Notify(nameof(HasC220Reading));
+            _inspectionMessage = result.Status switch
+            {
+                InspectionStatus.Received when !Compatibility.IsC220(_information?.Model) =>
+                    "The reported model differs from Tapo C220. Check the address and camera label.",
+                InspectionStatus.Received => "Reported by the camera. Confirm the revision and region on its label.",
+                InspectionStatus.InvalidInput => "Check the local address and password. Use a camera username without spaces or @.",
+                InspectionStatus.AccessDenied => "Access denied. Check the Camera Account in Tapo. This build requires HTTP Digest support.",
+                InspectionStatus.Timeout => "The request timed out. Check that the camera is online.",
+                InspectionStatus.Unsupported => "This device did not accept the ONVIF information request.",
+                InspectionStatus.InvalidResponse => "The camera sent an unreadable or unexpected response.",
+                _ => "Could not reach the camera. Check the address and network."
+            };
+            Notify(nameof(Information));
+            Notify(nameof(HasInformation));
+            Notify(nameof(InspectionMessage));
+            SetStatus(_inspectionMessage);
+        });
+    }
     public IEnumerable<CapabilityRow> Capabilities => SelectedCamera is { } camera
         ? Compatibility.Inspect(camera.IsC220, camera.OnvifResponse)
             .Select(item => new CapabilityRow(item.Name, Compatibility.StatusLabel(item.Status), item.Evidence))
@@ -263,6 +366,7 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
         using var operation = new CancellationTokenSource();
         _operation = operation;
         Notify(nameof(Busy));
+        Notify(nameof(CanReadInformation));
         CommandManager.InvalidateRequerySuggested();
         SetStatus(message);
         try { await action(operation.Token); }
@@ -278,6 +382,7 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
         {
             _operation = null;
             Notify(nameof(Busy));
+            Notify(nameof(CanReadInformation));
             CommandManager.InvalidateRequerySuggested();
         }
     }

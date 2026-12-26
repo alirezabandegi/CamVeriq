@@ -1,0 +1,20 @@
+CamVeriq 0.1 Alpha 2 for Windows 11 x64
+
+1. Install the current Microsoft .NET 10 Desktop Runtime for Windows x64.
+   https://dotnet.microsoft.com/download/dotnet/10.0
+2. Extract the entire ZIP and open CamVeriq.exe. This testing build is unsigned.
+3. Choose Compatibility to compare a Tapo C220 EU V1 or V2 firmware example
+   offline. Check the label and the Tapo app for your exact hardware details.
+4. Choose Devices to discover cameras on your own private LAN. If discovery
+   finds nothing, add the IPv4 address shown in Tapo and select Tapo C220.
+5. The optional Inspector uses a separate local Camera Account for a read-only
+   ONVIF check. Confirm the address in Tapo first. Use a unique password only
+   on a trusted network. Local HTTP is unencrypted. Never use your TP-Link ID.
+   HTTP Digest support on physical C220 hardware is still unverified.
+
+This build cannot back up recordings, install software on the camera or
+restore firmware. Keep your existing recording and backup arrangements.
+
+Project and privacy information
+https://github.com/alirezabandegi/CamVeriq
+https://github.com/alirezabandegi/CamVeriq/blob/main/PRIVACY.md

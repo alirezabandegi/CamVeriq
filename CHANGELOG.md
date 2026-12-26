@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — 0.1 development foundation
+## 0.1.0-alpha.2
+
+- Added an optional read-only ONVIF information request for selected C220 entries, with a one-time Camera Account and HTTP Digest. Physical verification is pending.
+- Added offline comparison against documented EU V1 and EU V2 examples. The comparison never authorizes changes.
+- Added loopback authentication, input validation, hostile XML, privacy, navigation and firmware comparison tests.
+- Included setup instructions and license notices in the Windows development package.
+
+## 0.1.0-alpha.1
 
 - Initial native WPF toolbox with eight navigation sections, local preferences and theme support.
 - Added bounded ONVIF discovery, manual same-subnet endpoint checks and camera inspection.
