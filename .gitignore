@@ -1,0 +1,9 @@
+bin/
+obj/
+artifacts/
+.vs/
+*.user
+*.pfx
+*.pem
+.env
+TestResults/

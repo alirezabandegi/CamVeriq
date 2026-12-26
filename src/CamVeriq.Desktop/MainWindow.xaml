@@ -1,0 +1,270 @@
+<Window x:Class="CamVeriq.Desktop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="CamVeriq" Width="1120" Height="790" MinWidth="780" MinHeight="525"
+    WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}"
+    Foreground="{DynamicResource Ink}" FontFamily="Segoe UI Variable, Segoe UI" FontSize="14"
+    UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Grid Background="{DynamicResource Canvas}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="218" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Background="{DynamicResource Rail}" Padding="15,28,15,17">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="9,0,0,30">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <Border Width="34" Height="34" HorizontalAlignment="Left" Background="{DynamicResource Accent}" CornerRadius="10">
+            <TextBlock Text="&#xE722;" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentInk}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" />
+          </Border>
+          <TextBlock Grid.Column="1" Text="CamVeriq" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </Grid>
+        <StackPanel DockPanel.Dock="Bottom" Margin="9,16,0,0">
+          <Border Height="1" Margin="0,0,9,13" Background="{DynamicResource Line}" />
+          <TextBlock Text="CamVeriq 0.1 · Development" Style="{StaticResource Caption}" Margin="0" />
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Navigation}" SelectedItem="{Binding CurrentPage, Mode=TwoWay}"
+            ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="CamVeriq navigation"
+            Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate><DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding Icon}" Width="25" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+              <TextBlock Text="{Binding Title}" VerticalAlignment="Center"
+                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+            </StackPanel>
+          </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="36,35,36,28" MaxWidth="900">
+        <TextBlock Text="{Binding PageTitle}" FontSize="39" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level1" Margin="0,0,0,22" />
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Overview">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}" Padding="26">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Text="Your camera, in view." FontSize="28" FontWeight="SemiBold" />
+                <TextBlock Text="Find cameras on your network and see what each camera supports." Style="{StaticResource Caption}" Margin="0,7,0,15" />
+                <Button Content="_Find my camera" Command="{Binding OpenDevices}" Style="{StaticResource Primary}" Margin="0,0,8,6" />
+              </StackPanel>
+              <Border Grid.Column="1" Margin="16,0,0,0" Width="78" Height="78" Background="{DynamicResource Soft}" CornerRadius="21">
+                <TextBlock Text="&#xE722;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="34" Foreground="{DynamicResource SoftInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+            </Grid>
+          </Border>
+          <UniformGrid Columns="2">
+            <Border Style="{StaticResource Panel}" Margin="0,0,8,16"><StackPanel>
+          <TextBlock Text="Cameras in this session" Style="{StaticResource Caption}" Margin="0,0,0,4" /><TextBlock Text="{Binding CameraCount}" FontWeight="SemiBold" FontSize="27" />
+          </StackPanel></Border>
+            <Border Style="{StaticResource Panel}" Margin="8,0,0,16"><StackPanel>
+          <TextBlock Text="Direct cloud backup" Style="{StaticResource Caption}" Margin="0,0,0,8" /><TextBlock Text="Unavailable" FontWeight="SemiBold" FontSize="20" />
+          </StackPanel></Border>
+          </UniformGrid>
+          <Border Style="{StaticResource Panel}" Visibility="{Binding ShowWelcome, Converter={StaticResource VisibleWhenTrue}}"><StackPanel>
+          <TextBlock Text="Guided setup" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Start with a local, read-only camera check." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+            <ItemsControl ItemsSource="{Binding SetupSteps}">
+              <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Caption}" Margin="0,2" /></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <WrapPanel Margin="0,13,0,0"><Button Content="Start setup" Command="{Binding StartSetup}" Margin="0,0,8,6" /></WrapPanel>
+          </StackPanel></Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Devices">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Find your camera" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Connect the camera and this computer to the same private Wi-Fi or Ethernet network." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+            <WrapPanel><Button Content="_Discover cameras" Command="{Binding Discover}" Style="{StaticResource Primary}" Margin="0,0,8,6" />
+              <Button Content="Cancel" Command="{Binding Cancel}" Visibility="{Binding Busy, Converter={StaticResource VisibleWhenTrue}}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,4,0,9" AutomationProperties.LiveSetting="Polite" />
+            <Expander Header="Enter an IP address manually" Margin="0,4,0,0">
+              <StackPanel Margin="16,8,0,0">
+                <Label Content="Camera IPv4 address" Target="{Binding ElementName=ManualIp}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                <WrapPanel>
+                  <TextBox x:Name="ManualIp" Width="190" MaxLength="15" Text="{Binding ManualAddress, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,6" />
+                  <Button Content="Add and check" Command="{Binding AddManual}" Margin="0,0,8,6" />
+                </WrapPanel>
+                <CheckBox Content="This is my Tapo C220" IsChecked="{Binding ManualC220}" Margin="0,8,0,0" />
+              </StackPanel>
+            </Expander>
+          </StackPanel></Border>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Cameras in this session" Style="{StaticResource SectionHeading}" />
+            <ListBox ItemsSource="{Binding Cameras}" SelectedItem="{Binding SelectedCamera, Mode=TwoWay}" AutomationProperties.Name="Discovered and manually added cameras"
+                Background="Transparent" BorderThickness="0" MaxHeight="240" Margin="0,7,0,0" ItemContainerStyle="{StaticResource NavItem}">
+              <ListBox.Style><Style TargetType="ListBox"><Style.Triggers>
+                <Trigger Property="HasItems" Value="False"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+              </Style.Triggers></Style></ListBox.Style>
+              <ListBox.ItemTemplate><DataTemplate>
+                <StackPanel>
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Address}" Style="{StaticResource Caption}" Margin="0" /><TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="0" />
+                </StackPanel>
+              </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="No camera selected." Margin="0,5,0,0">
+              <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Caption}"><Style.Triggers>
+                <DataTrigger Binding="{Binding HasSelection}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+              </Style.Triggers></Style></TextBlock.Style>
+            </TextBlock>
+          </StackPanel></Border>
+          <Border Style="{StaticResource Panel}" Visibility="{Binding HasSelection, Converter={StaticResource VisibleWhenTrue}}"><StackPanel>
+          <TextBlock Text="Camera Inspector" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="{Binding SelectedCamera.Title}" FontWeight="SemiBold" Margin="0,9,0,1" />
+            <TextBlock Text="{Binding Reachability}" Style="{StaticResource Caption}" Margin="0,1,0,11" />
+            <WrapPanel><Button Content="Check connection" Command="{Binding Inspect}" Margin="0,0,8,6" /><Button Content="Remove from session" Command="{Binding RemoveCamera}" Margin="0,0,8,6" /></WrapPanel>
+            <ItemsControl ItemsSource="{Binding Capabilities}" Margin="0,9,0,0">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,9" Margin="0,3,0,0">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SoftInk}" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    <TextBlock Text="{Binding Evidence}" Style="{StaticResource Caption}" Margin="0" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Expander Header="Advanced details" Margin="0,6,0,0">
+              <StackPanel Margin="16,8,0,0">
+                <TextBlock Text="{Binding SelectedCamera.HardwareClaim, StringFormat='Advertised hardware claim: {0}'}" Style="{StaticResource Caption}" />
+                <TextBlock Text="Confirm the hardware revision, region and installed firmware in the Tapo app or device label." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+                <Button Content="TP-Link local connection guide" Command="{Binding OpenTapoGuide}" Margin="0,0,8,6" />
+              </StackPanel>
+            </Expander>
+          </StackPanel></Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Cloud Storage">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}">
+            <StackPanel>
+              <TextBlock Text="Storage estimator" Style="{StaticResource SectionHeading}" />
+              <TextBlock Text="Estimate recording sizes from bitrate and active recording time." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+              <WrapPanel>
+                <StackPanel Margin="0,0,14,10">
+                  <Label Content="Video bitrate (Mbps)" Target="{Binding ElementName=Bitrate}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                  <TextBox x:Name="Bitrate" Width="140" MaxLength="12" Text="{Binding Bitrate, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Margin="0,0,14,10">
+                  <Label Content="Recording minutes per day" Target="{Binding ElementName=Minutes}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                  <TextBox x:Name="Minutes" Width="165" MaxLength="12" Text="{Binding RecordingMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Margin="0,0,0,10">
+                  <Label Content="Storage limit (GiB)" Target="{Binding ElementName=StorageLimit}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                  <TextBox x:Name="StorageLimit" Width="137" MaxLength="12" Text="{Binding StorageLimit, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+              </WrapPanel>
+              <Button Content="Calculate estimate" Command="{Binding EstimateStorage}" />
+              <TextBlock Text="{Binding StorageResult}" Style="{StaticResource Caption}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Direct camera uploads" Style="{StaticResource SectionHeading}" />
+            <Border Background="{DynamicResource Notice}" CornerRadius="8" Padding="9,5" Margin="0,9,0,3" HorizontalAlignment="Left">
+              <TextBlock Text="Onboard Agent unavailable" Foreground="{DynamicResource NoticeInk}" FontWeight="SemiBold" />
+            </Border>
+            <TextBlock Text="Cloud backup setup opens once a camera has a verified onboard installation and recovery path." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+          </StackPanel></Border>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Provider availability" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Google Drive · Planned" Style="{StaticResource Caption}" Margin="0,12,0,2" />
+            <TextBlock Text="Microsoft OneDrive · Planned" Style="{StaticResource Caption}" Margin="0,5,0,2" />
+            <TextBlock Text="Apple iCloud · Under research" Style="{StaticResource Caption}" Margin="0,5,0,2" />
+          </StackPanel></Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Backup &amp; Recovery">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Device recovery requirements" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Tapo C220 camera backup, restore and recovery operations require verification for the exact revision and firmware." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+            <TextBlock Text="Configuration export · Research required" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+            <TextBlock Text="Full firmware backup · Research required" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+            <TextBlock Text="Agent installation · Blocked for safety" Style="{StaticResource Caption}" Margin="0,7,0,0" />
+          </StackPanel></Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Updates">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Official Tapo C220 firmware" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Check the hardware version in the Tapo app or on the camera label. Install official updates through TP-Link's supported process." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+            <WrapPanel><Button Content="TP-Link V1 release notes" Command="{Binding OpenRevisionOne}" Margin="0,0,8,6" /><Button Content="TP-Link V2 release notes" Command="{Binding OpenRevisionTwo}" Margin="0,0,8,6" /></WrapPanel>
+            <TextBlock Text="Agent compatibility · Unknown" Style="{StaticResource Caption}" Margin="0,6,0,10" />
+          </StackPanel></Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Compatibility">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="TP-Link Tapo C220" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="RTSP and ONVIF Profile S are documented. Exact hardware and firmware compatibility need physical testing. Onboard agent installation is unavailable." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+            <WrapPanel><Button Content="TP-Link local connection guide" Command="{Binding OpenTapoGuide}" Margin="0,0,8,6" /><Button Content="Request camera support on GitHub" Command="{Binding OpenSupportRequest}" Margin="0,0,8,6" /></WrapPanel>
+          </StackPanel></Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Diagnostics">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Local diagnostics" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Preview interface counts and the most recent connection check before saving. Camera addresses and identifiers are excluded." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+            <TextBox Text="{Binding Report, Mode=OneWay}" IsReadOnly="True" MinHeight="140" TextWrapping="Wrap" FontFamily="Consolas"
+                AutomationProperties.Name="Diagnostics report preview" />
+            <WrapPanel Margin="0,12,0,0"><Button Content="Refresh preview" Command="{Binding CreateReport}" Style="{StaticResource Primary}" Margin="0,0,8,6" /><Button Content="Save report…" Command="{Binding ExportReport}" Margin="0,0,8,6" /></WrapPanel>
+            <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,6,0,10" />
+          </StackPanel></Border>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel.Style><Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers><DataTrigger Binding="{Binding PageTitle}" Value="Settings">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger></Style.Triggers>
+          </Style></StackPanel.Style>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Appearance" Style="{StaticResource SectionHeading}" />
+            <Label Content="Color theme" Target="{Binding ElementName=ThemeChoice}" Foreground="{DynamicResource Ink}" Padding="0,11,0,6" />
+            <ComboBox x:Name="ThemeChoice" ItemsSource="{Binding AppearanceOptions}" SelectedItem="{Binding Appearance, Mode=TwoWay}" Width="170" HorizontalAlignment="Left" />
+            <CheckBox Content="Reduce motion" IsChecked="{Binding ReduceMotion}" Margin="0,12,0,0" />
+            <TextBlock Text="Motion effects are currently off." Style="{StaticResource Caption}" Margin="0,4,0,0" /><TextBlock Text="{Binding SettingsStatus}" Style="{StaticResource Caption}" Margin="0,6,0,10" />
+          </StackPanel></Border>
+          <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="About CamVeriq" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Version 0.1 · English · Zero telemetry" Style="{StaticResource Caption}" Margin="0,6,0,10" /><Button Content="Open GitHub repository" Command="{Binding OpenRepository}" Margin="0,0,8,6" />
+          </StackPanel></Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>

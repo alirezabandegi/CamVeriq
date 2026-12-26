@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/CamVeriq.Core/CamVeriq.Core.csproj" />
+  <Project Path="src/CamVeriq.Desktop/CamVeriq.Desktop.csproj" />
+  <Project Path="tests/CamVeriq.Tests/CamVeriq.Tests.csproj" />
+</Solution>

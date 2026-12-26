@@ -1,0 +1,48 @@
+name: Camera support request
+description: Request support for an additional camera model.
+body:
+  - type: markdown
+    attributes:
+      value: Keep account details, camera identifiers, private addresses, recordings and credentials out of public issues.
+  - type: input
+    id: manufacturer
+    attributes:
+      label: Manufacturer
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Hardware revision
+    validations:
+      required: false
+  - type: input
+    id: region
+    attributes:
+      label: Region
+    validations:
+      required: false
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+    validations:
+      required: false
+  - type: input
+    id: product
+    attributes:
+      label: Official product URL
+    validations:
+      required: false
+  - type: textarea
+    id: documentation
+    attributes:
+      label: Public technical documentation
+    validations:
+      required: false

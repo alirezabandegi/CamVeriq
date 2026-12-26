@@ -1,0 +1,18 @@
+name: Bug report
+description: Report reproducible problems with CamVeriq.
+body:
+  - type: markdown
+    attributes:
+      value: Keep account details, camera identifiers, private addresses, recordings and credentials out of public issues.
+  - type: input
+    id: version
+    attributes:
+      label: CamVeriq and Windows versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected behavior, and observed behavior
+    validations:
+      required: true

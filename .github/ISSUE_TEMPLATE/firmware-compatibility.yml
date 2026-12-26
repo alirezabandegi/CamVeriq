@@ -1,0 +1,36 @@
+name: Firmware compatibility request
+description: Report a vendor firmware version for verification.
+body:
+  - type: markdown
+    attributes:
+      value: Keep account details, camera identifiers, private addresses, recordings and credentials out of public issues.
+  - type: input
+    id: model
+    attributes:
+      label: Camera model
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Hardware revision and region
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+    validations:
+      required: false
+  - type: input
+    id: release
+    attributes:
+      label: Official firmware release notes
+    validations:
+      required: false
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed CamVeriq behavior
+    validations:
+      required: false

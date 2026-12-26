@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "manufacturer": "TP-Link",
+  "model": "Tapo C220",
+  "region": "EU",
+  "verifiedPhysicalDevices": [],
+  "hardwareRevisions": [
+    {
+      "revision": "V1",
+      "documentedFirmwareExample": "1.4.4 Build 260515",
+      "firmwareReleaseNotes": "https://www.tp-link.com/nordic/support/download/tapo-c220/v1/"
+    },
+    {
+      "revision": "V2",
+      "documentedFirmwareExample": "1.3.2 Build 261029",
+      "firmwareReleaseNotes": "https://www.tp-link.com/nordic/support/download/tapo-c220/v2/"
+    }
+  ],
+  "capabilities": {
+    "localProtocols": "partiallySupported",
+    "configurationBackup": "researchRequired",
+    "firmwareRecovery": "researchRequired",
+    "agentInstall": "blockedForSafety",
+    "directCloudRecording": "unsupported",
+    "officialFirmwareCompatibilityWithAgent": "compatibilityUnknown"
+  },
+  "evidence": "https://www.tp-link.com/nordic/support/faq/2680/"
+}
