@@ -9,7 +9,8 @@
 | Windows package | Extracted and launched the x64 development ZIP with .NET Desktop Runtime 10.0.16. ZIP contains eight files and requires the .NET 10 Desktop Runtime |
 | Dependencies | All 15 test package signatures verified with NuGet against an offline revocation cache. The CI configuration requests online NuGet vulnerability auditing |
 | Live Windows LAN probe | Two eligible IPv4 bindings, zero ONVIF replies. No physical C220 identity established |
-| GitHub CI and release | Workflow authored. A GitHub run, signing and stable release verification remain pending |
+| GitHub CI and release | Windows CI passed on the development branch and verification pull request. The [v0.1.0-alpha.1 prerelease](https://github.com/alirezabandegi/CamVeriq/releases/tag/v0.1.0-alpha.1) contains the verified ZIP. GitHub's published digest matches the local digest. Signing and stable release verification remain pending |
+| Repository security | Main-branch protection requires a pull request and successful Windows build. CodeQL default setup, dependency graph, Dependabot alerts and updates, private vulnerability reporting, and secret push protection are enabled |
 
 The development ZIP is 133,978 bytes. Its SHA-256 is `338583dab2cd473b81b20cde195e035c5f2fc25e589a33a7d89a4404c04b70c2`.
 
