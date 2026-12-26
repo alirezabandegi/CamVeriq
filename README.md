@@ -19,7 +19,7 @@ CamVeriq is a Windows 11 toolbox for discovering your cameras, checking their lo
 | Upload queue and module verification | Core primitives tested with synthetic inputs. Production agent and module distribution remain gated |
 | Direct cloud upload | Unavailable. No Tapo C220 onboard installation and recovery path has been verified |
 | Cloud accounts | Synthetic test-upload adapters for Google Drive and OneDrive. Account enrollment pending. Apple iCloud under research |
-| Installation download | Locally verified Windows x64 development ZIP. Requires .NET 10 Desktop Runtime. Signed installer and hardware-verified release pending |
+| Installation download | [Windows x64 development prerelease](https://github.com/alirezabandegi/CamVeriq/releases/tag/v0.1.0-alpha.1). Requires .NET 10 Desktop Runtime. Signed installer and hardware-verified release pending |
 
 ### Build on Windows
 
