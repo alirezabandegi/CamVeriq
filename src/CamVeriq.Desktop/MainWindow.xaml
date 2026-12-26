@@ -18,7 +18,7 @@
         </Grid>
         <StackPanel DockPanel.Dock="Bottom" Margin="9,16,0,0">
           <Border Height="1" Margin="0,0,9,13" Background="{DynamicResource Line}" />
-          <TextBlock Text="CamVeriq 0.1 · Development" Style="{StaticResource Caption}" Margin="0" />
+          <TextBlock Text="CamVeriq 0.1 · Alpha 2" Style="{StaticResource Caption}" Margin="0" />
         </StackPanel>
         <ListBox ItemsSource="{Binding Navigation}" SelectedItem="{Binding CurrentPage, Mode=TwoWay}"
             ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="CamVeriq navigation"
@@ -120,10 +120,48 @@
             </TextBlock>
           </StackPanel></Border>
           <Border Style="{StaticResource Panel}" Visibility="{Binding HasSelection, Converter={StaticResource VisibleWhenTrue}}"><StackPanel>
-          <TextBlock Text="Camera Inspector" Style="{StaticResource SectionHeading}" />
+          <TextBlock Text="CamVeriq Inspector" Style="{StaticResource SectionHeading}" />
             <TextBlock Text="{Binding SelectedCamera.Title}" FontWeight="SemiBold" Margin="0,9,0,1" />
             <TextBlock Text="{Binding Reachability}" Style="{StaticResource Caption}" Margin="0,1,0,11" />
             <WrapPanel><Button Content="Check connection" Command="{Binding Inspect}" Margin="0,0,8,6" /><Button Content="Remove from session" Command="{Binding RemoveCamera}" Margin="0,0,8,6" /></WrapPanel>
+            <Expander x:Name="ReadPanel" Header="Read model and firmware" Margin="0,10,0,6"
+                Visibility="{Binding SelectedCamera.IsC220, Converter={StaticResource VisibleWhenTrue}}"
+                Collapsed="ClearAccount">
+              <StackPanel Margin="16,8,0,0">
+                <TextBlock Text="Experimental · Read only" FontWeight="SemiBold" Foreground="{DynamicResource SoftInk}" />
+                <TextBlock Text="Use a separate Camera Account from Tapo’s Advanced Settings. Never enter your TP-Link ID or cloud password." Style="{StaticResource Caption}" Margin="0,6,0,4" />
+                <TextBlock Text="Local HTTP is unencrypted. Others on the network could see your username, authentication exchange and camera details. Use a strong, unique password." Style="{StaticResource Caption}" />
+                <StackPanel IsEnabled="{Binding CanReadInformation}">
+                  <CheckBox x:Name="TrustedCamera" Margin="0,12,0,10">
+                    <TextBlock Text="{Binding LocalAccountWarning}" />
+                  </CheckBox>
+                  <WrapPanel>
+                    <StackPanel Margin="0,0,12,10">
+                      <Label Content="Camera username" Target="{Binding ElementName=CameraUser}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                      <TextBox x:Name="CameraUser" Width="175" IsUndoEnabled="False" MaxLength="64" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,10">
+                      <Label Content="Camera password" Target="{Binding ElementName=CameraSecret}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                      <PasswordBox x:Name="CameraSecret" Width="175" MaxLength="128" Padding="9,7"
+                          Foreground="{DynamicResource Ink}" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Ink}" />
+                    </StackPanel>
+                  </WrapPanel>
+                  <Button x:Name="ReadButton" Content="_Read camera details" Style="{StaticResource Primary}" IsEnabled="{Binding IsChecked, ElementName=TrustedCamera}" Click="ReadDetails" />
+                </StackPanel>
+                <Button Content="Cancel check" Command="{Binding Cancel}" Visibility="{Binding Busy, Converter={StaticResource VisibleWhenTrue}}" />
+                <TextBlock Text="CamVeriq uses the account for this check only and saves no credentials." Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding InspectionMessage}" Style="{StaticResource Caption}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite" />
+                <Border Background="{DynamicResource Soft}" CornerRadius="10" Padding="14" Margin="0,10,0,0"
+                    Visibility="{Binding HasInformation, Converter={StaticResource VisibleWhenTrue}}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Information.Manufacturer, StringFormat='Manufacturer    {0}'}" />
+                    <TextBlock Text="{Binding Information.Model, StringFormat='Model    {0}'}" Margin="0,5,0,0" />
+                    <TextBlock Text="{Binding Information.Firmware, StringFormat='Firmware    {0}'}" Margin="0,5,0,0" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Information.HardwareId, TargetNullValue='Unavailable', StringFormat='Hardware ID    {0}'}" Margin="0,5,0,0" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Expander>
             <ItemsControl ItemsSource="{Binding Capabilities}" Margin="0,9,0,0">
               <ItemsControl.ItemTemplate><DataTemplate>
                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,9" Margin="0,3,0,0">
@@ -225,6 +263,24 @@
           </Style></StackPanel.Style>
           <Border Style="{StaticResource Panel}" ><StackPanel>
           <TextBlock Text="TP-Link Tapo C220" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="Compare your camera with the EU firmware examples included in this build. Find the region and hardware version on the label, then check the firmware in Tapo." Style="{StaticResource Caption}" Margin="0,6,0,12" />
+            <WrapPanel>
+              <StackPanel Margin="0,0,12,10">
+                <Label Content="Region and revision" Target="{Binding ElementName=RevisionChoice}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                <ComboBox x:Name="RevisionChoice" ItemsSource="{Binding RevisionChoices}" SelectedIndex="{Binding RevisionIndex}" Width="164" MinHeight="34" />
+              </StackPanel>
+              <StackPanel Margin="0,0,12,10">
+                <Label Content="Firmware with build number" Target="{Binding ElementName=VersionInput}" Foreground="{DynamicResource Ink}" Padding="0,0,0,5" />
+                <TextBox x:Name="VersionInput" Width="220" MaxLength="96" Text="{Binding FirmwareInput, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+            </WrapPanel>
+            <Border Background="{DynamicResource Soft}" CornerRadius="10" Padding="14" Margin="0,4,0,10">
+              <TextBlock Text="{Binding FirmwareComparison}" Foreground="{DynamicResource SoftInk}" AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <WrapPanel>
+              <Button Content="Use Inspector reading" Command="{Binding UseReading}" Visibility="{Binding HasC220Reading, Converter={StaticResource VisibleWhenTrue}}" Margin="0,0,8,6" />
+              <Button Content="View TP-Link release notes" Command="{Binding OpenSelectedRevision}" Visibility="{Binding HasRevision, Converter={StaticResource VisibleWhenTrue}}" Margin="0,0,8,6" />
+            </WrapPanel>
             <TextBlock Text="RTSP and ONVIF Profile S are documented. Exact hardware and firmware compatibility need physical testing. Onboard agent installation is unavailable." Style="{StaticResource Caption}" Margin="0,6,0,10" />
             <WrapPanel><Button Content="TP-Link local connection guide" Command="{Binding OpenTapoGuide}" Margin="0,0,8,6" /><Button Content="Request camera support on GitHub" Command="{Binding OpenSupportRequest}" Margin="0,0,8,6" /></WrapPanel>
           </StackPanel></Border>

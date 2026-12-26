@@ -1,5 +1,19 @@
 # Verification record
 
+## 0.1.0-alpha.2
+
+The Windows 11 Release build with SDK 10.0.405 passed with zero compiler warnings and errors. All 64 tests passed locally, including 63 core cases and one compiled WPF smoke test. The local run used the offline package feed. The CI restore enables auditing.
+
+The loopback fixture exercised real HTTP framing and a synthetic Digest challenge, checked that the initial request carried no credentials, and tested Basic rejection, redirect refusal and oversized responses. It did not validate a real account or establish physical compatibility. Other checks covered malformed XML, cancellation, target restrictions and EU firmware comparisons. The WPF test covered confirmation, clearing account fields on collapse, navigation and deselection, diagnostic exclusion and offline form bindings.
+
+The repeat discovery probe on two eligible bindings took 3,016 ms and found no ONVIF replies. No real credentials were used. No firmware, hardware revision, backup, recovery or direct upload was verified.
+
+The extracted Windows x64 binaries reached input idle in 382 ms in a hidden benchmark window with .NET Desktop Runtime 10.0.16. After 10 seconds settling, the 30-second idle sample used 0.104% of one core and finished at 117.2 MiB working set. These are single-machine observations. The final ZIP includes the same tested binaries and three text files. All eight files passed extraction and hash comparison.
+
+The unsigned development archive is 145,354 bytes. Its SHA-256 is `9f7965f96e537d8acbb2c032670f01acb05f0c2002961d469588a7e75b004249`.
+
+## 0.1.0-alpha.1
+
 | Check | Result |
 | --- | --- |
 | Windows 11 Release build | .NET SDK 10.0.405. All four solution projects built with warnings treated as errors. Zero compiler warnings and errors |

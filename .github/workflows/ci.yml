@@ -30,6 +30,7 @@ jobs:
         run: |
           dotnet publish src/CamVeriq.Desktop -c Release -r win-x64 --self-contained false -p:DebugType=none -p:DebugSymbols=false -o artifacts/win-x64
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -Path LICENSE,THIRD_PARTY_NOTICES.md,docs/Start-here.txt -Destination artifacts/win-x64
           Compress-Archive -Path 'artifacts/win-x64/*' -DestinationPath 'artifacts/CamVeriq-win-x64-development.zip'
           $hash = (Get-FileHash 'artifacts/CamVeriq-win-x64-development.zip' -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  CamVeriq-win-x64-development.zip" | Set-Content 'artifacts/SHA256SUMS.txt'

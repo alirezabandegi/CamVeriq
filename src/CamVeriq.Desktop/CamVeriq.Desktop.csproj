@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>CamVeriq</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.0-alpha.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../CamVeriq.Core/CamVeriq.Core.csproj" />

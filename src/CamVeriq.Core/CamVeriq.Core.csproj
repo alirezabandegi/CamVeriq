@@ -2,4 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../compatibility/tapo-c220-eu.json" LogicalName="CamVeriq.C220.EU" />
+  </ItemGroup>
 </Project>
