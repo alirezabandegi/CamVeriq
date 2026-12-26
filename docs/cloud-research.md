@@ -20,6 +20,10 @@ Before any Apple integration claim, confirm developer membership and terms, auth
 
 [CloudKit JS](https://developer.apple.com/documentation/CloudKitJS) · [CloudKit database access](https://developer.apple.com/documentation/cloudkitjs/cloudkit.database)
 
+## Test upload foundation
+
+CamVeriq.Core can send an explicitly requested synthetic test upload using a caller-supplied scoped token. Mock tests exercise Google multipart checksum verification and the OneDrive app-folder lookup and upload. The desktop does not enroll accounts or submit these test uploads yet. OneDrive acceptance without a verified checksum remains a separate result.
+
 ## Credential and retention decisions
 
 Windows tokens require DPAPI or Credential Manager. A compatible agent needs a supported secure token store, supervised enrollment and explicit account revocation. Select quotas, schedules, segment lengths and bandwidth limits only after device and provider capabilities are known. Any optional cleanup must require explicit consent and stable CamVeriq-managed remote object identity. Store neither footage nor credentials on CamVeriq infrastructure.
