@@ -1,5 +1,9 @@
 # Verification record
 
+## 0.1.0-alpha.3
+
+Windows Release build passed with 74 local tests. New coverage checks fixed stream paths, private address boundaries, missing or incorrect RTSP responses, buffer limits and the Axis service pair. Physical C220 playback could not be established in the restricted test environment. No Axis hardware or remote recording destination was available. See [direct recording](direct-recording.md).
+
 ## 0.1.0-alpha.2
 
 The Windows 11 Release build with SDK 10.0.405 passed with zero compiler warnings and errors. All 64 tests passed locally, including 63 core cases and one compiled WPF smoke test. The local run used the offline package feed. The CI restore enables auditing.

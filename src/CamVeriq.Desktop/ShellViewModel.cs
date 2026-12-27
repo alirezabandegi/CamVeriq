@@ -45,6 +45,7 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
     private DeviceInformation? _information;
     private int _revisionIndex;
     private string _firmwareInput = "";
+    private string _liveMessage = "";
 
     public ShellViewModel(LocalSettingsStore store, Action<string> applyTheme)
     {
@@ -54,6 +55,26 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
         _currentPage = Navigation[0];
         Discover = new AsyncCommand(DiscoverAsync, () => !Busy);
         Inspect = new AsyncCommand(InspectAsync, () => !Busy && SelectedCamera is not null);
+        LiveStandard = new AsyncCommand(() => LiveAsync(false), () => CanReadInformation);
+        LiveHigh = new AsyncCommand(() => LiveAsync(true), () => CanReadInformation);
+        CheckAxis = new AsyncCommand(() => RunOperationAsync("Reading Axis capabilities.", async token =>
+        {
+            string input = AxisAddress;
+            AxisResult = "Checking the device over HTTPS…";
+            try
+            {
+                var result = await AxisStorage.CheckAsync(input, token);
+                if (input == AxisAddress)
+                    AxisResult = result;
+                SetStatus("Axis check complete.");
+            }
+            finally
+            {
+                if (AxisResult.StartsWith("Checking", StringComparison.Ordinal))
+                    AxisResult = "Check interrupted.";
+            }
+        }), () => !Busy && AxisAddress.Length > 0);
+        ImportAxis = new Command(ImportAxisFile, () => !Busy);
         AddManual = new AsyncCommand(AddManualAsync, () => !Busy && !string.IsNullOrWhiteSpace(ManualAddress));
         Cancel = new Command(() => _operation?.Cancel(), () => Busy);
         RemoveCamera = new Command(RemoveSelected, () => !Busy && SelectedCamera is not null);
@@ -94,6 +115,43 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
     public IReadOnlyList<string> AppearanceOptions { get; } = ["System", "Light", "Dark"];
     public ICommand Discover { get; }
     public ICommand Inspect { get; }
+    public ICommand LiveStandard { get; }
+    public ICommand LiveHigh { get; }
+    public string LiveMessage => _liveMessage;
+    public ICommand CheckAxis { get; }
+    public ICommand ImportAxis { get; }
+    private string _axisAddress = "";
+    private string _axisResult = "";
+    public string AxisAddress
+    {
+        get => _axisAddress;
+        set { _axisAddress = value; AxisResult = ""; Notify(); CommandManager.InvalidateRequerySuggested(); }
+    }
+    public string AxisResult
+    {
+        get => _axisResult;
+        private set { _axisResult = value; Notify(); }
+    }
+    private void ImportAxisFile()
+    {
+        var dialog = new OpenFileDialog { Filter = "API discovery JSON (*.json)|*.json" };
+        if (dialog.ShowDialog() != true)
+            return;
+        AxisAddress = "";
+        try
+        {
+            using var file = File.OpenRead(dialog.FileName);
+            if (file.Length > 262144)
+                throw new InvalidDataException();
+            var bytes = new byte[file.Length];
+            file.ReadExactly(bytes);
+            AxisResult = "Imported file · " + AxisStorage.Parse(bytes).Summary;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            AxisResult = "Choose a readable Axis discovery JSON file up to 256 KiB.";
+        }
+    }
     public ICommand AddManual { get; }
     public ICommand Cancel { get; }
     public ICommand RemoveCamera { get; }
@@ -181,6 +239,8 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
             if (_selectedCamera == value)
                 return;
             _selectedCamera = value;
+            _liveMessage = "";
+            Notify(nameof(LiveMessage));
             if (_readingInformation)
                 _operation?.Cancel();
             FirmwareInput = "";
@@ -339,6 +399,30 @@ public sealed class ShellViewModel : INotifyPropertyChanged, IDisposable
         ManualC220 = false;
         SetStatus("Connection check complete. Open ports indicate reachability only.");
     });
+
+    private Task LiveAsync(bool highQuality)
+    {
+        if (SelectedCamera is not { IsC220: true } camera || CurrentPage != Navigation[1])
+            return Task.CompletedTask;
+        return RunOperationAsync("Checking the selected live stream.", async token =>
+        {
+            _liveMessage = "Waiting for a response from the camera…";
+            Notify(nameof(LiveMessage));
+            var response = await TapoLive.CheckAsync(camera.Address, highQuality, token);
+            token.ThrowIfCancellationRequested();
+            if (_closed || SelectedCamera != camera || CurrentPage != Navigation[1])
+                return;
+            _liveMessage = response switch
+            {
+                StreamResponse.Available or StreamResponse.LoginRequired => LivePlayer.Open(camera.Address, highQuality),
+                StreamResponse.Refused => "Access denied. Check Camera Account and privacy mode in Tapo.",
+                StreamResponse.Unavailable => "No response on port 554. Check the IP, local network and Camera Account.",
+                _ => "The response did not identify a usable Tapo RTSP stream."
+            };
+            Notify(nameof(LiveMessage));
+            SetStatus(_liveMessage);
+        });
+    }
 
     private Task InspectAsync()
     {

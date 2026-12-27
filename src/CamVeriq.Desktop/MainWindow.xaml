@@ -18,7 +18,7 @@
         </Grid>
         <StackPanel DockPanel.Dock="Bottom" Margin="9,16,0,0">
           <Border Height="1" Margin="0,0,9,13" Background="{DynamicResource Line}" />
-          <TextBlock Text="CamVeriq 0.1 · Alpha 2" Style="{StaticResource Caption}" Margin="0" />
+          <TextBlock Text="CamVeriq 0.1 · Alpha 3" Style="{StaticResource Caption}" Margin="0" />
         </StackPanel>
         <ListBox ItemsSource="{Binding Navigation}" SelectedItem="{Binding CurrentPage, Mode=TwoWay}"
             ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="CamVeriq navigation"
@@ -124,6 +124,19 @@
             <TextBlock Text="{Binding SelectedCamera.Title}" FontWeight="SemiBold" Margin="0,9,0,1" />
             <TextBlock Text="{Binding Reachability}" Style="{StaticResource Caption}" Margin="0,1,0,11" />
             <WrapPanel><Button Content="Check connection" Command="{Binding Inspect}" Margin="0,0,8,6" /><Button Content="Remove from session" Command="{Binding RemoveCamera}" Margin="0,0,8,6" /></WrapPanel>
+            <Border CornerRadius="12" Background="{DynamicResource Soft}" Padding="16" Margin="0,10,0,6"
+                Visibility="{Binding SelectedCamera.IsC220, Converter={StaticResource VisibleWhenTrue}}">
+              <StackPanel>
+                <TextBlock Text="Live view" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding SelectedCamera.Address, StringFormat='Confirm {0} in Tapo before opening video.'}" Margin="0,6,0,4" />
+                <TextBlock Text="Opens VLC or PotPlayer on this PC. RTSP is unencrypted. Use a trusted network and sign in only with the separate Camera Account. Your player may retain the address." Style="{StaticResource Caption}" />
+                <WrapPanel Margin="0,10,0,0">
+                  <Button x:Name="LiveStandard" Content="Watch live" Command="{Binding LiveStandard}" Style="{StaticResource Primary}" Margin="0,0,8,4" />
+                  <Button Content="High quality" Command="{Binding LiveHigh}" Margin="0,0,0,4" />
+                </WrapPanel>
+                <TextBlock Text="{Binding LiveMessage}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Border>
             <Expander x:Name="ReadPanel" Header="Read model and firmware" Margin="0,10,0,6"
                 Visibility="{Binding SelectedCamera.IsC220, Converter={StaticResource VisibleWhenTrue}}"
                 Collapsed="ClearAccount">
@@ -219,6 +232,17 @@
             <TextBlock Text="Cloud backup setup opens once a camera has a verified onboard installation and recovery path." Style="{StaticResource Caption}" Margin="0,6,0,10" />
           </StackPanel></Border>
           <Border Style="{StaticResource Panel}" ><StackPanel>
+          <TextBlock Text="Axis direct recording check" Style="{StaticResource SectionHeading}" />
+            <TextBlock Text="For Axis cameras only. Check for native S3 or Azure recording interfaces over trusted HTTPS, or open a saved /config/discover/apis JSON file. This check makes no changes." Style="{StaticResource Caption}" Margin="0,6,0,10" />
+            <WrapPanel>
+              <TextBox Width="155" MaxLength="15" AutomationProperties.Name="Axis camera IPv4 address" Text="{Binding AxisAddress, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,6" />
+              <Button Content="Check camera" Command="{Binding CheckAxis}" Margin="0,0,8,6" />
+              <Button Content="Open JSON" Command="{Binding ImportAxis}" Margin="0,0,8,6" />
+              <Button Content="Cancel" Command="{Binding Cancel}" Visibility="{Binding Busy, Converter={StaticResource VisibleWhenTrue}}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding AxisResult}" Style="{StaticResource Caption}" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel></Border>
+          <Border Style="{StaticResource Panel}"><StackPanel>
           <TextBlock Text="Provider availability" Style="{StaticResource SectionHeading}" />
             <TextBlock Text="Google Drive · Planned" Style="{StaticResource Caption}" Margin="0,12,0,2" />
             <TextBlock Text="Microsoft OneDrive · Planned" Style="{StaticResource Caption}" Margin="0,5,0,2" />

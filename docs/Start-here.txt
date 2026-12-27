@@ -1,4 +1,4 @@
-CamVeriq 0.1 Alpha 2 for Windows 11 x64
+CamVeriq 0.1 Alpha 3 for Windows 11 x64
 
 1. Install the current Microsoft .NET 10 Desktop Runtime for Windows x64.
    https://dotnet.microsoft.com/download/dotnet/10.0
@@ -11,6 +11,12 @@ CamVeriq 0.1 Alpha 2 for Windows 11 x64
    ONVIF check. Confirm the address in Tapo first. Use a unique password only
    on a trusted network. Local HTTP is unencrypted. Never use your TP-Link ID.
    HTTP Digest support on physical C220 hardware is still unverified.
+
+6. Confirm the C220 address and choose Watch live or High quality. Install
+   VLC or PotPlayer in Program Files first. Enter account details only in
+   the trusted player. Close playback separately when finished.
+7. For Axis cameras, Cloud Storage checks the native recording API list.
+   It can also read a saved API discovery JSON without contacting a device.
 
 This build cannot back up recordings, install software on the camera or
 restore firmware. Keep your existing recording and backup arrangements.
