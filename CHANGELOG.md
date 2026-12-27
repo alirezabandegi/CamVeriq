@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.3
+
+- Added RTSP stream checks and credential-free VLC or PotPlayer launch for standard and high quality Tapo streams.
+- Added Axis remote storage and recording group detection via HTTPS or local API discovery JSON. Hardware validation remains open.
+
 ## 0.1.0-alpha.2
 
 - Added an optional read-only ONVIF information request for selected C220 entries, with a one-time Camera Account and HTTP Digest. Physical verification is pending.

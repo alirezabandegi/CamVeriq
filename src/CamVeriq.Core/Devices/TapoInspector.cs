@@ -59,9 +59,9 @@ public static class TapoInspector
         user.All(c => c is >= '!' and <= '~' and not ('"' or '\\' or ':' or '@'));
 
     internal static SocketsHttpHandler CreateHandler(IPAddress local, IPEndPoint target, Uri endpoint,
-        NetworkCredential account)
+        NetworkCredential? account)
     {
-        var credentials = new CredentialCache { { endpoint, "Digest", account } };
+        var credentials = account is null ? null : new CredentialCache { { endpoint, "Digest", account } };
         return new SocketsHttpHandler
         {
             AllowAutoRedirect = false,

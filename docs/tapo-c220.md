@@ -5,7 +5,7 @@ TP-Link describes the Tapo C220 as a 2K QHD pan/tilt indoor Wi-Fi camera. The re
 | Capability | Evidence and consequence |
 | --- | --- |
 | Local stream and management | TP-Link documents RTSP on port 554 and ONVIF Profile S on port 2020 for supported models, using a distinct camera account created in the Tapo app. Physical validation is pending |
-| Live stream | TP-Link documents RTSP camera streams. The toolbox currently tests port reachability without opening a stream |
+| Live stream | Optional RTSP DESCRIBE check followed by VLC or PotPlayer for stream1 or stream2. The external player controls authentication and playback. No physical video frames verified |
 | Revision and region | Confirm on the physical label or in the Tapo app. A discovered model or hardware scope is an unverified claim |
 | Processor, OS and flash layout | Unverified for the exact unit. No agent binary or flash assumptions |
 | Configuration export and complete firmware backup | An authorized and supported method has not been verified |

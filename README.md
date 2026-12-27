@@ -13,6 +13,8 @@ CamVeriq is a Windows 11 toolbox for discovering your cameras, checking their lo
 | Native Windows toolbox | WPF source with light, dark, system and high-contrast themes |
 | Local discovery | Bounded ONVIF WS-Discovery over private IPv4 Wi-Fi or Ethernet |
 | Manual inspection | Checks reachability of TP-Link's documented RTSP and ONVIF ports |
+| Live view | Checks a C220 stream and opens an installed VLC or PotPlayer. Requires separate Camera Account and a trusted LAN. Playback unverified |
+| Axis storage | Checks native remote recording interfaces over HTTPS or from a saved discovery file. [Platform findings](docs/direct-recording.md) |
 | CamVeriq Inspector | Experimental ONVIF device information request using a one-time Camera Account. Tested against a simulated HTTP Digest endpoint |
 | Offline firmware comparison | Compares the exact EU revision and firmware text with bundled TP-Link examples. No automatic updates or installation |
 | Compatibility | TP-Link Tapo C220 V1 and V2 research with revision-specific references |

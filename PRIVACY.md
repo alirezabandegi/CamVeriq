@@ -8,4 +8,6 @@ Reading device information is optional and requires confirmation of the selected
 
 The diagnostic preview is generated from a fixed schema. It contains interface and discovery counts and optional port-reachability flags. It excludes device names, network addresses, identifiers, account data and file paths. Reports remain local unless you separately share them.
 
+Live view sends the selected private stream address to an external player. That player handles credentials and footage, may retain history, and continues separately until closed. CamVeriq does not pass passwords to the player. RTSP is unencrypted. The Axis check uses a user-specified local HTTPS endpoint without credentials or a locally selected JSON file. Neither result is included in diagnostic reports.
+
 Future direct uploads require explicit user authorization and a documented camera-to-provider data path.
